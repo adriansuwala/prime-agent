@@ -211,6 +211,12 @@ impl pa_tui::client_settings::ClientSettings for StubSettings {
     fn set_compaction_threshold_percent(&self, _percent: f64) -> Result<()> {
         Ok(())
     }
+    fn vim_mode(&self) -> bool {
+        false
+    }
+    fn set_vim_mode(&self, _enabled: bool) -> Result<()> {
+        Ok(())
+    }
     fn theme(&self) -> Option<String> {
         None
     }

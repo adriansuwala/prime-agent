@@ -49,6 +49,7 @@ const TAB_LAYOUT: &[TabLayout] = &[
             "autocomplete-max-visible",
             "show-hardware-cursor",
             "emoji-shortcodes",
+            "vim-mode",
         ],
     },
     TabLayout {

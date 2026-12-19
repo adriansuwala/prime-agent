@@ -273,6 +273,14 @@ pub trait ClientSettings: Send + Sync {
     fn set_telemetry_notice_shown(&self) -> Result<()> {
         Ok(())
     }
+    /// `vimMode` (default false): vim modal editing in the input editor.
+    fn vim_mode(&self) -> bool;
+    /// Persists `vimMode` to the global scope.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` when the settings store fails.
+    fn set_vim_mode(&self, enabled: bool) -> Result<()>;
 }
 
 #[cfg(test)]
@@ -379,6 +387,12 @@ impl ClientSettings for ThemeStubSettings {
         80.0
     }
     fn set_compaction_threshold_percent(&self, _percent: f64) -> Result<()> {
+        Ok(())
+    }
+    fn vim_mode(&self) -> bool {
+        false
+    }
+    fn set_vim_mode(&self, _enabled: bool) -> Result<()> {
         Ok(())
     }
     fn theme(&self) -> Option<String> {

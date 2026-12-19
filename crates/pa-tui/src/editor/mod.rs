@@ -20,6 +20,9 @@ mod paste_tests;
 mod selection;
 mod text_ops;
 mod text_utils;
+mod vim;
+#[cfg(test)]
+mod vim_tests;
 mod wrap;
 
 pub use kill_ring::KillRing;
@@ -122,6 +125,8 @@ pub struct Editor {
     /// async: a typed command plus Enter in one burst submits as typed). The
     /// host loop materializes it once the input queue drains.
     pending_autocomplete: Option<PendingAutocomplete>,
+    /// The vim state machine (`None` while the `vimMode` setting is off).
+    vim: Option<vim::VimState>,
     /// The in-flight `@` file search with the editor state it answers: a
     /// result that lands after the lines or cursor moved is dropped.
     autocomplete_search: Option<AutocompleteSearch>,
@@ -185,6 +190,7 @@ impl Editor {
             pending_autocomplete: None,
             autocomplete_search: None,
             emoji_shortcodes: false,
+            vim: None,
             events: Vec::new(),
         }
     }

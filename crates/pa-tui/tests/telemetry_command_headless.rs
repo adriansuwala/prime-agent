@@ -155,6 +155,12 @@ impl pa_tui::client_settings::ClientSettings for StubSettings {
     fn set_show_hardware_cursor(&self, _enabled: bool) -> Result<()> {
         Ok(())
     }
+    fn vim_mode(&self) -> bool {
+        false
+    }
+    fn set_vim_mode(&self, _enabled: bool) -> Result<()> {
+        Ok(())
+    }
     fn editor_padding_x(&self) -> u64 {
         0
     }

@@ -259,6 +259,8 @@ impl SessionUi {
             values.theme = settings.theme().unwrap_or_else(|| "prime".to_string());
             // The tier row preselects the saved default instead of the struct default.
             values.default_service_tier = settings.default_service_tier();
+
+            values.vim_mode = settings.vim_mode();
         } else {
             values.show_images = true;
             values.auto_resize_images = true;
@@ -686,6 +688,17 @@ impl SessionUi {
                 if let Some(warning) = loaded.warning {
                     self.note_as(&warning, StatusKind::Warning, view);
                 }
+            }
+            "vim-mode" => {
+                if let Some(settings) = &self.client_settings {
+                    if let Err(error) = settings.set_vim_mode(value == "true") {
+                        self.error_row(&format!("{error:#}"), view);
+                        return;
+                    }
+                }
+                // The very next keystroke goes through the vim state machine.
+                view.editor.set_vim_mode(value == "true");
+                self.dirty = true;
             }
             other => {
                 self.error_row(&format!("Unknown setting: {other}"), view);

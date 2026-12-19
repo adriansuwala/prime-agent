@@ -34,6 +34,17 @@ pub(crate) struct EditorBox {
     pub(crate) visible_rows: usize,
 }
 
+/// The vim mode's signal color: insert green (typing), visual amber,
+/// visual-line accent, normal a quiet muted.
+fn vim_mode_color(label: &str) -> ThemeColor {
+    match label {
+        "INSERT" => ThemeColor::Success,
+        "VISUAL" => ThemeColor::Warning,
+        "V-LINE" => ThemeColor::Accent,
+        _ => ThemeColor::Muted,
+    }
+}
+
 /// Compose one editor box. `header` renders as the two-row block under the top
 /// row; `placeholder` replaces the first content row while the editor is empty.
 pub(crate) fn render(
@@ -59,6 +70,15 @@ pub(crate) fn render(
         editor.visible_window(layout_width, terminal_rows);
     let content_offset = usize::from(header.is_some()) * 2;
     let mut rows: Vec<Line> = Vec::new();
+    // The vim mode signal (only while the `vimMode` setting is on; the
+    // default render is unchanged): the chip rides the bottom rule, a few
+    // cells right of the empty-prompt cursor position, and both the chip
+    // and the prompt take the mode's color.
+    let mode_label = editor.vim_mode_label();
+    let mode_style = mode_label.map(|label| bg.patch(theme.fg_style(vim_mode_color(label))));
+    let prompt_style =
+        mode_style.unwrap_or_else(|| if bash_prompt.is_some() { border } else { bg });
+    let mode_badge = mode_label.map(str::to_string);
     if scroll_offset > 0 {
         let indicator = format!(" \u{2191} {scroll_offset} more");
         rows.push(indicator_row(&indicator, bg, border, width));
@@ -96,8 +116,7 @@ pub(crate) fn render(
     for (index, line) in visible.iter().enumerate() {
         if index == 0 && placeholder_row.is_some() {
             let mut row: Line = vec![Span::styled(" ".to_string(), bg)];
-            let style = if bash_prompt.is_some() { border } else { bg };
-            row.push(Span::styled(prompt.to_string(), style));
+            row.push(Span::styled(prompt.to_string(), prompt_style));
             row.push(Span::styled(" ".to_string(), bg));
             let placeholder_width = input_width.saturating_sub(1);
             let text = truncate_to_width(placeholder_row.unwrap_or(""), placeholder_width, "");
@@ -118,8 +137,7 @@ pub(crate) fn render(
         }
         let mut row: Line = vec![Span::styled(" ".to_string(), bg)];
         if index == 0 {
-            let style = if bash_prompt.is_some() { border } else { bg };
-            row.push(Span::styled(prompt.to_string(), style));
+            row.push(Span::styled(prompt.to_string(), prompt_style));
         } else {
             row.push(Span::styled(" ".repeat(prompt_width), bg));
         }
@@ -170,15 +188,46 @@ pub(crate) fn render(
         row.push(Span::styled(" ".repeat(padding_x), bg));
         rows.push(row);
     }
-    if hidden_below > 0 {
-        rows.push(indicator_row(
-            &format!(" \u{2193} {hidden_below} more"),
-            bg,
-            border,
-            width,
-        ));
-    } else {
-        rows.push(vec![Span::styled(" ".repeat(width), bg)]);
+    // The bottom rule carries the mode chip, indented right of the
+    // empty-prompt cursor position; the scroll indicator embeds in the
+    // rule to the chip's right.
+    match (mode_style, mode_badge) {
+        (Some(rule), Some(badge)) => {
+            // The rule spans the full width and breaks around the mode
+            // text, which takes its color with no background (and the
+            // embedded scroll indicator when content hides below).
+            let chip_indent = padding_x + 6;
+            let badge_width = str_width(&badge);
+            let hidden_indicator =
+                (hidden_below > 0).then(|| format!(" \u{2193} {hidden_below} more "));
+            let indicator_width = hidden_indicator.as_ref().map_or(0, |text| str_width(text));
+            let mode = mode_style.expect("badge implies mode style");
+            let mut row: Line = vec![Span::styled("\u{2500}".repeat(chip_indent), rule)];
+            row.push(Span::styled(" ".to_string(), bg));
+            row.push(Span::styled(badge, mode));
+            row.push(Span::styled(" ".to_string(), bg));
+            if let Some(text) = hidden_indicator {
+                row.push(Span::styled(text, border.patch(bg)));
+            }
+            let used = chip_indent + badge_width + 2 + indicator_width;
+            row.push(Span::styled(
+                "\u{2500}".repeat(width.saturating_sub(used)),
+                rule,
+            ));
+            rows.push(row);
+        }
+        _ => {
+            if hidden_below > 0 {
+                rows.push(indicator_row(
+                    &format!(" \u{2193} {hidden_below} more"),
+                    bg,
+                    border,
+                    width,
+                ));
+            } else {
+                rows.push(vec![Span::styled(" ".repeat(width), bg)]);
+            }
+        }
     }
     EditorBox {
         rows,

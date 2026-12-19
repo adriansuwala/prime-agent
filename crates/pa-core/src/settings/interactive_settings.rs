@@ -201,6 +201,20 @@ impl SettingsManager {
         self.save_global_scope(&["enableBuiltinSkills"])
     }
 
+    /// `vimMode` (default false): vim modal editing in the input editor.
+    #[must_use]
+    pub fn get_vim_mode(&self) -> bool {
+        self.settings().vim_mode.unwrap_or(false)
+    }
+
+    /// # Errors
+    ///
+    /// Returns an error when the global settings scope cannot be saved.
+    pub fn set_vim_mode(&mut self, enabled: bool) -> Result<()> {
+        self.global_mut().vim_mode = Some(enabled);
+        self.save_global_scope(&["vimMode"])
+    }
+
     /// `showHardwareCursor` (TS default false; the `PI_HARDWARE_CURSOR`
     /// override is not part of this port).
     #[must_use]

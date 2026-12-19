@@ -515,6 +515,15 @@ impl SessionUi {
                 self.clear_ctrl_c_hint();
                 return Ok(());
             }
+            // Vim insert/visual modes consume the first Escape (exit to
+            // normal mode); normal mode leaves Escape to the ladder below,
+            // so a second press still interrupts.
+            if view.editor.vim_consumes_escape() {
+                view.editor.handle_input("escape");
+                self.clear_ctrl_c_hint();
+                self.dirty = true;
+                return Ok(());
+            }
             // An active selection consumes the first Escape (standard editors' drop-the-selection
             // press): the interrupt/clear ladder runs on the next press.
             if view.editor.has_selection() {

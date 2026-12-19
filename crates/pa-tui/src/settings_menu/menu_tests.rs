@@ -78,7 +78,8 @@ fn tabs_partition_the_settings_rows() {
                     "editor-padding",
                     "autocomplete-max-visible",
                     "show-hardware-cursor",
-                    "emoji-shortcodes"
+                    "emoji-shortcodes",
+                    "vim-mode"
                 ]
             ),
             (

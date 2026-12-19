@@ -316,6 +316,7 @@ impl ClientSettings for CliClientSettings {
         set_editor_padding_x,
         u64
     );
+    setting!(vim_mode, set_vim_mode, get_vim_mode, set_vim_mode, bool);
     setting!(
         autocomplete_max_visible,
         set_autocomplete_max_visible,
