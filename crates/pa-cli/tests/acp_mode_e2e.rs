@@ -253,6 +253,12 @@ fn daemon_attached_command(
         .arg("--daemon-socket")
         .arg(socket)
         .env("HOME", home)
+        // An embedding host exports its own agent/session dir overrides
+        // (`PRIME_AGENT_CODING_AGENT_DIR`/`PRIME_AGENT_SESSION_DIR`); they
+        // would defeat the sandboxed `HOME` and point the daemon's state
+        // at the ambient agent dir, so strip them with it.
+        .env_remove(pa_daemon::paths::AGENT_DIR_ENV)
+        .env_remove(pa_daemon::paths::SESSION_DIR_ENV)
         .env("PRIME_AGENT_FAUX_SCRIPT", home.join("worker-script.json"))
         .env(
             pa_daemon::worker::WORKER_SUPERVISOR_LOST_EXIT_MS_ENV,
