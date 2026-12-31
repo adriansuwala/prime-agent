@@ -18,11 +18,17 @@ impl Editor {
         self.handle_input_inner(input);
     }
 
-    fn kb_matches(&self, input: &str, binding: &str) -> bool {
+    pub(crate) fn kb_matches(&self, input: &str, binding: &str) -> bool {
         self.keybindings.matches(input, binding)
     }
 
     fn handle_input_inner(&mut self, input: &str) {
+        // Vim mode owns the key first: normal/visual modes consume every key
+        // (the vim state machine dispatches), insert mode passes everything
+        // through except Escape.
+        if self.vim.is_some() && self.vim_handle_key(input) {
+            return;
+        }
         if let Some(direction) = self.jump_mode {
             if self.kb_matches(input, "tui.editor.jumpForward")
                 || self.kb_matches(input, "tui.editor.jumpBackward")

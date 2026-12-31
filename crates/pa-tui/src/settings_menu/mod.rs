@@ -227,6 +227,14 @@ pub fn settings_menu_rows(current: &SettingsCurrentValues) -> Vec<SettingsMenuRo
             submenu: None,
         },
         SettingsMenuRow {
+            id: "vim-mode",
+            label: "Vim mode",
+            description: "Vim modal editing in the input editor (normal/insert/visual)",
+            current: current.vim_mode.to_string(),
+            values: Some(bool_value()),
+            submenu: None,
+        },
+        SettingsMenuRow {
             id: "editor-padding",
             label: "Editor padding",
             description: "Horizontal padding for input editor (0-3)",
@@ -393,6 +401,7 @@ pub struct SettingsCurrentValues {
     pub available_thinking_levels: Vec<String>,
     pub theme: String,
     pub available_themes: Vec<String>,
+    pub vim_mode: bool,
 }
 
 impl SettingsMenu {
